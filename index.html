@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ur" dir="rtl">
 <head>
@@ -7,7 +8,6 @@
 <title>Risen AI Note Maker</title>
 
 <style>
-/* Jameel Noori Nastaleeq */
 @font-face {
   font-family: "JameelNoori";
   src: url("https://cdn.jsdelivr.net/gh/tariq-abdullah/urdu-web-font-CDN/JameelNooriNastaleeq.woff") format("woff");
@@ -22,9 +22,7 @@
   --bg: #edf3ef;
 }
 
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
   margin: 0;
@@ -45,15 +43,8 @@ header {
   padding: 18px 12px;
 }
 
-header h1 {
-  font-size: 32px;
-  margin: 0;
-}
-
-header p {
-  font-size: 19px;
-  margin: 4px 0 0;
-}
+header h1 { font-size: 32px; margin: 0; }
+header p { font-size: 19px; margin: 4px 0 0; }
 
 .container {
   max-width: 950px;
@@ -75,8 +66,7 @@ h2 {
   margin: 0 0 12px;
 }
 
-input[type="file"],
-input[type="text"] {
+input[type="file"], input[type="text"], select {
   width: 100%;
   padding: 12px;
   border: 1px solid #ccd8d2;
@@ -97,13 +87,11 @@ button {
   cursor: pointer;
 }
 
-button:disabled {
-  opacity: .55;
-}
-
+button:disabled { opacity: .55; }
 .secondary { background: #496c60; }
 .blue { background: #2466bd; }
 .danger { background: #b83d3d; }
+.bold-button { background: #222; font-family: Arial, sans-serif; font-weight: bold; }
 
 #preview {
   display: flex;
@@ -119,14 +107,8 @@ button:disabled {
   border-radius: 8px;
 }
 
-.format-buttons {
-  display: none;
-  margin: 10px 0;
-}
-
-.format-buttons button {
-  width: calc(33.33% - 8px);
-}
+.format-buttons { display: none; margin: 10px 0; }
+.format-buttons button { width: calc(33.33% - 8px); }
 
 .status {
   background: #eaf5ef;
@@ -137,11 +119,27 @@ button:disabled {
   white-space: pre-wrap;
 }
 
-/* A4 preview */
-.paper-wrap {
-  overflow-x: auto;
-  padding: 6px;
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  margin: 10px 0;
+  padding: 8px;
+  background: #f0f5f2;
+  border-radius: 10px;
 }
+
+.toolbar select {
+  width: auto;
+  min-width: 145px;
+  margin: 3px;
+  padding: 7px;
+}
+
+.toolbar button { margin: 2px; }
+
+.paper-wrap { overflow-x: auto; padding: 6px; }
 
 .paper {
   width: 210mm;
@@ -156,7 +154,6 @@ button:disabled {
   color: #111;
 }
 
-/* Watermark behind notes */
 .paper::before {
   content: "";
   position: absolute;
@@ -170,10 +167,7 @@ button:disabled {
   z-index: 0;
 }
 
-.paper-content {
-  position: relative;
-  z-index: 1;
-}
+.paper-content { position: relative; z-index: 1; }
 
 .paper-title {
   font-family: "JameelNoori", serif;
@@ -187,9 +181,13 @@ button:disabled {
   min-height: 245mm;
   outline: none;
   font-size: 22px;
-  line-height: 2.2;
+  line-height: 2.0;
   font-family: "JameelNoori", serif;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  word-break: normal;
+  word-spacing: normal;
+  letter-spacing: normal;
+  white-space: normal;
 }
 
 #editor:empty::before {
@@ -200,12 +198,31 @@ button:disabled {
 
 #editor p {
   margin: 5px 0 12px;
+  word-spacing: normal;
+  letter-spacing: normal;
+  white-space: normal;
 }
 
 #editor .paragraph {
   text-align: center;
   direction: auto;
+  unicode-bidi: plaintext;
   font-family: "JameelNoori", serif;
+  word-spacing: normal !important;
+  letter-spacing: normal !important;
+  line-height: 1.8;
+}
+
+/* Mixed Urdu/English paragraph */
+#editor .paragraph .urdu-run {
+  direction: rtl;
+  unicode-bidi: isolate;
+  font-family: "JameelNoori", serif;
+}
+
+#editor .paragraph .english-run {
+  direction: ltr;
+  unicode-bidi: isolate;
 }
 
 #editor .urdu {
@@ -222,13 +239,8 @@ button:disabled {
   line-height: 1.8;
 }
 
-#editor .mcq-option.urdu {
-  padding-right: 18px;
-}
-
-#editor .mcq-option.english {
-  padding-left: 18px;
-}
+#editor .mcq-option.urdu { padding-right: 18px; }
+#editor .mcq-option.english { padding-left: 18px; }
 
 .saved-item {
   border: 1px solid #d5e2dc;
@@ -237,19 +249,9 @@ button:disabled {
   border-radius: 10px;
 }
 
-.saved-item h3 {
-  margin: 0 0 5px;
-  color: var(--green);
-}
-
-.saved-item button {
-  font-size: 17px;
-}
-
-.small {
-  color: #66766f;
-  font-size: 16px;
-}
+.saved-item h3 { margin: 0 0 5px; color: var(--green); }
+.saved-item button { font-size: 17px; }
+.small { color: #66766f; font-size: 16px; }
 
 footer {
   text-align: center;
@@ -257,11 +259,7 @@ footer {
   padding: 20px;
 }
 
-/* A4 printing */
-@page {
-  size: A4 portrait;
-  margin: 0;
-}
+@page { size: A4 portrait; margin: 0; }
 
 @media print {
   html, body {
@@ -272,13 +270,11 @@ footer {
     background: white !important;
   }
 
-  body {
-    font-size: 22px;
-  }
+  body { font-size: 22px; }
 
   header, .container > .card:not(.paper-card), footer,
   .controls, .status, #preview, .format-buttons,
-  input, button, .screen-only {
+  input, button, .screen-only, .toolbar {
     display: none !important;
   }
 
@@ -290,10 +286,7 @@ footer {
     margin: 0 !important;
   }
 
-  .paper-wrap {
-    overflow: visible !important;
-    padding: 0 !important;
-  }
+  .paper-wrap { overflow: visible !important; padding: 0 !important; }
 
   .paper {
     width: 210mm !important;
@@ -315,10 +308,7 @@ footer {
     background-image: url("logo.png") !important;
   }
 
-  #editor {
-    min-height: 245mm !important;
-    font-size: 22px !important;
-  }
+  #editor { min-height: 245mm !important; }
 }
 </style>
 </head>
@@ -332,12 +322,9 @@ footer {
 
 <div class="container">
 
-  <!-- Upload -->
   <div class="card controls">
     <h2>📷 تصویر اپلوڈ کریں</h2>
-
     <input id="imageInput" type="file" accept="image/*" multiple>
-
     <div id="preview"></div>
 
     <div class="format-buttons" id="formatButtons">
@@ -351,15 +338,29 @@ footer {
     </div>
   </div>
 
-  <!-- A4 notes page -->
   <div class="card paper-card">
     <h2 class="screen-only">📄 A4 نوٹس پیج</h2>
 
-    <input
-      type="text"
-      id="noteTitle"
-      placeholder="نوٹس کا عنوان لکھیں"
-    >
+    <input type="text" id="noteTitle" placeholder="نوٹس کا عنوان لکھیں">
+
+    <!-- Text formatting toolbar -->
+    <div class="toolbar screen-only">
+      <button class="bold-button" onclick="applyBold()" title="Bold">
+        B
+      </button>
+
+      <select id="fontSelect" onchange="applyFont(this.value)">
+        <option value="Arial">Arial</option>
+        <option value="Times New Roman">Times New Roman</option>
+        <option value="Georgia">Georgia</option>
+        <option value="Roboto">Roboto</option>
+        <option value="Verdana">Verdana</option>
+      </select>
+
+      <button class="secondary" onclick="applyFontToAll()">
+        پورے نوٹس کا English Font
+      </button>
+    </div>
 
     <div class="paper-wrap">
       <div class="paper" id="paper">
@@ -368,12 +369,8 @@ footer {
             The Risen High School
           </div>
 
-          <div
-            id="editor"
-            contenteditable="true"
-            dir="auto"
-            data-placeholder="یہاں خود نوٹس لکھیں یا تصویر سے متن شامل کریں..."
-          ></div>
+          <div id="editor" contenteditable="true" dir="auto"
+            data-placeholder="یہاں خود نوٹس لکھیں یا تصویر سے متن شامل کریں..."></div>
         </div>
       </div>
     </div>
@@ -387,7 +384,6 @@ footer {
     </div>
   </div>
 
-  <!-- Saved -->
   <div class="card controls">
     <h2>📚 محفوظ شدہ نوٹس</h2>
     <div id="savedNotes"></div>
@@ -395,9 +391,7 @@ footer {
 
 </div>
 
-<footer>
-  The Risen High School | Risen AI Note Maker
-</footer>
+<footer>The Risen High School | Risen AI Note Maker</footer>
 
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 
@@ -409,26 +403,26 @@ const editor = document.getElementById("editor");
 const noteTitle = document.getElementById("noteTitle");
 const formatButtons = document.getElementById("formatButtons");
 const printTitle = document.getElementById("printTitle");
+const fontSelect = document.getElementById("fontSelect");
 
 let selectedImages = [];
+let savedSelection = null;
 
-/* Set title for page */
+/* Title */
 noteTitle.addEventListener("input", function() {
   printTitle.textContent = this.value.trim() || "The Risen High School";
 });
 
-/* Font check */
+/* Font status */
 document.fonts.ready.then(function() {
   if(document.fonts.check('20px "JameelNoori"')) {
-    statusBox.textContent =
-      "جمیل نوری نستعلیق فونٹ لوڈ ہوگیا۔ تصویر منتخب کریں۔";
+    statusBox.textContent = "جمیل نوری نستعلیق فونٹ لوڈ ہوگیا۔ تصویر منتخب کریں۔";
   } else {
-    statusBox.textContent =
-      "فونٹ لوڈ ہونے میں مسئلہ ہے۔ انٹرنیٹ کنکشن چیک کریں۔";
+    statusBox.textContent = "فونٹ لوڈ ہونے میں مسئلہ ہے۔ انٹرنیٹ کنکشن چیک کریں۔";
   }
 });
 
-/* Urdu language detector */
+/* Urdu detector */
 function isUrdu(text) {
   return /[\u0600-\u06FF\u0750-\u077F]/.test(text);
 }
@@ -453,7 +447,43 @@ imageInput.addEventListener("change", function() {
   }
 });
 
-/* OCR processing */
+/* Remember selection before using toolbar */
+document.addEventListener("selectionchange", function() {
+  const sel = window.getSelection();
+  if(sel && sel.rangeCount && editor.contains(sel.anchorNode)) {
+    savedSelection = sel.getRangeAt(0).cloneRange();
+  }
+});
+
+function restoreSelection() {
+  if(!savedSelection) return;
+  const sel = window.getSelection();
+  sel.removeAllRanges();
+  sel.addRange(savedSelection);
+}
+
+/* Bold selected text */
+function applyBold() {
+  editor.focus();
+  restoreSelection();
+  document.execCommand("bold", false, null);
+}
+
+/* Apply chosen font to selected text */
+function applyFont(font) {
+  editor.focus();
+  restoreSelection();
+  document.execCommand("fontName", false, font);
+}
+
+/* Apply English font to all notes */
+function applyFontToAll() {
+  const font = fontSelect.value;
+  editor.style.fontFamily = font + ", sans-serif";
+  alert("پورے نوٹس کا فونٹ تبدیل ہوگیا۔ اردو پر Jameel فونٹ برقرار رکھنے کے لیے اردو متن الگ فارمیٹ کریں۔");
+}
+
+/* OCR */
 async function extractText(mode) {
   if(!selectedImages.length) {
     alert("پہلے تصویر اپلوڈ کریں۔");
@@ -461,46 +491,43 @@ async function extractText(mode) {
   }
 
   if(!window.Tesseract) {
-    statusBox.textContent =
-      "OCR لوڈ نہیں ہوا۔ انٹرنیٹ چیک کریں۔";
+    statusBox.textContent = "OCR لوڈ نہیں ہوا۔ انٹرنیٹ چیک کریں۔";
     return;
   }
 
   const buttons = formatButtons.querySelectorAll("button");
   buttons.forEach(b => b.disabled = true);
-
   let worker;
 
   try {
     statusBox.textContent =
       "OCR تیار ہو رہا ہے۔ پہلی بار زبان کا ڈیٹا لوڈ ہونے میں وقت لگ سکتا ہے۔";
 
-    worker = await Tesseract.createWorker("urd+eng", 1, {
+    worker = await Tesseract.createWorker("eng+urd", 1, {
       logger: function(m) {
         if(m.status) {
-          const percent = m.progress
-            ? Math.round(m.progress * 100) + "%"
-            : "";
+          const percent = m.progress ? Math.round(m.progress * 100) + "%" : "";
           statusBox.textContent = "OCR: " + m.status + " " + percent;
         }
       }
     });
 
+    await worker.setParameters({
+      preserve_interword_spaces: "1"
+    });
+
     for(let i = 0; i < selectedImages.length; i++) {
       statusBox.textContent =
-        "تصویر " + (i + 1) + " / " +
-        selectedImages.length + " پڑھ رہے ہیں...";
+        "تصویر " + (i + 1) + " / " + selectedImages.length + " پڑھ رہے ہیں...";
 
       const result = await worker.recognize(selectedImages[i]);
       const text = (result.data.text || "").trim();
 
-      if(text) {
-        formatText(text, mode);
-      }
+      if(text) formatText(text, mode);
     }
 
     statusBox.textContent =
-      "✅ متن A4 نوٹس پیج میں شامل ہوگیا۔ آپ اسے Edit کرسکتے ہیں۔";
+      "✅ متن نوٹس پیج میں شامل ہوگیا۔ آپ اسے Edit کرسکتے ہیں۔";
 
   } catch(error) {
     console.error(error);
@@ -512,17 +539,39 @@ async function extractText(mode) {
   }
 }
 
-/* Format OCR text */
+/* Mixed Urdu/English paragraph handling */
+function appendMixedText(parent, text) {
+  const parts = text.match(/[\u0600-\u06FF\u0750-\u077F]+(?:[\u0600-\u06FF\u0750-\u077F\s،۔؟]*)|[^\u0600-\u06FF\u0750-\u077F]+/g) || [text];
+
+  parts.forEach(part => {
+    if(!part) return;
+    const span = document.createElement("span");
+
+    if(isUrdu(part)) {
+      span.className = "urdu-run";
+      span.dir = "rtl";
+    } else {
+      span.className = "english-run";
+      span.dir = "ltr";
+    }
+
+    span.textContent = part;
+    parent.appendChild(span);
+  });
+}
+
+/* Format extracted text */
 function formatText(rawText, mode) {
-  const lines = rawText
-    .split(/\n/)
-    .map(line => line.trim())
-    .filter(line => line.length > 0);
+  const lines = rawText.split(/\n/).map(line => line.trim()).filter(Boolean);
 
   if(mode === "paragraph") {
     const p = document.createElement("p");
     p.className = "paragraph";
-    p.textContent = lines.join(" ");
+    p.dir = "auto";
+
+    /* Join OCR line breaks as a natural paragraph */
+    const combined = lines.join(" ").replace(/\s{2,}/g, " ").trim();
+    appendMixedText(p, combined);
     editor.appendChild(p);
     return;
   }
@@ -537,12 +586,10 @@ function formatText(rawText, mode) {
     return;
   }
 
-  if(mode === "mcq") {
-    formatMCQ(lines);
-  }
+  if(mode === "mcq") formatMCQ(lines);
 }
 
-/* MCQ format */
+/* MCQ */
 function formatMCQ(lines) {
   let group = [];
 
@@ -552,12 +599,9 @@ function formatMCQ(lines) {
     group.forEach(line => {
       const p = document.createElement("p");
       const urdu = isUrdu(line);
-
       p.className = urdu ? "urdu" : "english";
 
-      if(isOption(line)) {
-        p.classList.add("mcq-option");
-      }
+      if(isOption(line)) p.classList.add("mcq-option");
 
       p.textContent = line;
       editor.appendChild(p);
@@ -566,14 +610,11 @@ function formatMCQ(lines) {
     const spacer = document.createElement("p");
     spacer.textContent = "\u00A0";
     editor.appendChild(spacer);
-
     group = [];
   }
 
   lines.forEach(line => {
-    if(isQuestionStart(line) && group.length) {
-      addGroup();
-    }
+    if(isQuestionStart(line) && group.length) addGroup();
     group.push(line);
   });
 
@@ -592,7 +633,6 @@ function isQuestionStart(line) {
 /* Copy */
 async function copyNotes() {
   const text = editor.innerText.trim();
-
   if(!text) {
     alert("نوٹس خالی ہیں۔");
     return;
@@ -606,10 +646,9 @@ async function copyNotes() {
   }
 }
 
-/* Save notes */
+/* Save */
 function saveNotes() {
   const text = editor.innerText.trim();
-
   if(!text) {
     alert("پہلے نوٹس لکھیں۔");
     return;
@@ -627,15 +666,13 @@ function saveNotes() {
 
   localStorage.setItem("risenNotes", JSON.stringify(notes));
   renderSavedNotes();
-
   alert("نوٹس محفوظ ہوگئے۔");
 }
 
-/* Show saved notes */
+/* Saved notes list */
 function renderSavedNotes() {
   const notes = JSON.parse(localStorage.getItem("risenNotes") || "[]");
   const saved = document.getElementById("savedNotes");
-
   saved.innerHTML = "";
 
   if(!notes.length) {
@@ -666,15 +703,12 @@ function renderSavedNotes() {
     const delBtn = document.createElement("button");
     delBtn.className = "danger";
     delBtn.textContent = "حذف کریں";
-    delBtn.onclick = function() {
-      deleteNote(note.id);
-    };
+    delBtn.onclick = function() { deleteNote(note.id); };
 
     div.appendChild(h3);
     div.appendChild(small);
     div.appendChild(openBtn);
     div.appendChild(delBtn);
-
     saved.appendChild(div);
   });
 }
@@ -685,7 +719,6 @@ function deleteNote(id) {
 
   let notes = JSON.parse(localStorage.getItem("risenNotes") || "[]");
   notes = notes.filter(note => note.id !== id);
-
   localStorage.setItem("risenNotes", JSON.stringify(notes));
   renderSavedNotes();
 }
@@ -695,14 +728,14 @@ function clearNotes() {
   if(!confirm("کیا موجودہ نوٹس صاف کردیں؟")) return;
 
   editor.innerHTML = "";
+  editor.style.fontFamily = "";
   noteTitle.value = "";
   printTitle.textContent = "The Risen High School";
 }
 
-/* Download TXT */
+/* TXT download */
 function downloadTXT() {
   const text = editor.innerText.trim();
-
   if(!text) {
     alert("نوٹس خالی ہیں۔");
     return;
@@ -720,17 +753,16 @@ function downloadTXT() {
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 }
 
-/* Print A4 */
+/* Print */
 function printNotes() {
   if(!editor.innerText.trim()) {
     alert("پہلے نوٹس تیار کریں۔");
     return;
   }
-
   window.print();
 }
 
-/* Safe text helper */
+/* Safe text */
 function escapeHTML(text) {
   return String(text).replace(/[&<>"']/g, function(c) {
     return {
