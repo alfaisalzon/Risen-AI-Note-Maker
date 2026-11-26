@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#176b55">
+<title>Risen AI Note Maker</title>
+
+<style>
+@font-face {
+  font-family: Jameel;
+  src: url("https://cdn.jsdelivr.net/gh/tariq-abdullah/urdu-web-font-CDN/JameelNooriNastaleeq.woff");
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Jameel, serif;
+  background: #f1f5f3;
+  color: #18342c;
+}
+
+header {
+  background: #176b55;
+  color: white;
+  padding: 20px 15px;
+  text-align: center;
+}
+
+header h1 {
+  font-size: 30px;
+  margin: 0;
+}
+
+header p {
+  margin: 5px 0 0;
+  font-size: 18px;
+}
+
+.container {
+  max-width: 850px;
+  margin: auto;
+  padding: 15px;
+}
+
+.card {
+  background: white;
+  border-radius: 15px;
+  padding: 16px;
+  margin-bottom: 15px;
+  box-shadow: 0 3px 12px #0000000a;
+}
+
+h2 {
+  margin-top: 0;
+  font-size: 24px;
+  color: #176b55;
+}
+
+input, textarea, select {
+  font-family: Jameel, serif;
+  font-size: 20px;
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #ccd8d2;
+  border-radius: 10px;
+  margin-bottom: 12px;
+  background: #fff;
+}
+
+textarea {
+  min-height: 350px;
+  line-height: 2.1;
+  resize: vertical;
+  direction: auto;
+  text-align: start;
+}
+
+button {
+  border: none;
+  border-radius: 10px;
+  padding: 12px 15px;
+  font-family: Jameel, serif;
+  font-size: 20px;
+  cursor: pointer;
+  margin: 4px;
+  color: white;
+  background: #176b55;
+}
+
+button:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+.secondary {
+  background: #476b60;
+}
+
+.danger {
+  background: #b83d3d;
+}
+
+.blue {
+  background: #2466bd;
+}
+
+.status {
+  background: #eaf5ef;
+  padding: 12px;
+  border-radius: 10px;
+  margin-top: 10px;
+  line-height: 1.8;
+  white-space: pre-wrap;
+}
+
+#preview {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+#preview img {
+  width: 90px;
+  height: 110px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid #ddd;
+}
+
+.saved-item {
+  border: 1px solid #d5e2dc;
+  padding: 12px;
+  margin: 8px 0;
+  border-radius: 10px;
+}
+
+.saved-item h3 {
+  margin: 0 0 5px;
+  font-size: 21px;
+}
+
+.saved-item button {
+  font-size: 17px;
+  padding: 8px 12px;
+}
+
+small {
+  color: #64746c;
+}
+
+footer {
+  text-align: center;
+  padding: 20px;
+  color: #63766d;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>Risen AI Note Maker</h1>
+  <p>تصویر سے تحریر اور ڈیجیٹل نوٹس</p>
+</header>
+
+<div class="container">
+
+  <div class="card">
+    <h2>📷 تصویر اپلوڈ کریں</h2>
+
+    <input
+      type="file"
+      id="imageInput"
+      accept="image/*"
+      multiple
+    >
+
+    <div id="preview"></div>
+
+    <button id="extractBtn" onclick="extractText()">
+      تصاویر سے تحریر نکالیں
+    </button>
+
+    <div id="status" class="status">
+      تصاویر منتخب کریں، پھر تحریر نکالنے والے بٹن پر کلک کریں۔
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>📝 آپ کے نوٹس</h2>
+
+    <input
+      type="text"
+      id="noteTitle"
+      placeholder="نوٹس کا عنوان لکھیں"
+    >
+
+    <textarea
+      id="noteText"
+      placeholder="تصویر سے نکلا ہوا متن یہاں آئے گا۔ آپ خود بھی لکھ سکتے ہیں..."
+    ></textarea>
+
+    <button onclick="copyNotes()">📋 متن کاپی کریں</button>
+    <button onclick="saveNotes()">💾 نوٹس محفوظ کریں</button>
+    <button class="blue" onclick="downloadTXT()">📥 TXT ڈاؤن لوڈ</button>
+    <button class="secondary" onclick="printNotes()">🖨️ PDF / پرنٹ</button>
+    <button class="danger" onclick="clearNotes()">🗑️ نوٹس صاف کریں</button>
+  </div>
+
+  <div class="card">
+    <h2>📚 محفوظ شدہ نوٹس</h2>
+    <div id="savedNotes"></div>
+  </div>
+
+</div>
+
+<footer>
+  The Risen High School | Risen AI Note Maker
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+
+<script>
+const imageInput = document.getElementById("imageInput");
+const preview = document.getElementById("preview");
+const statusBox = document.getElementById("status");
+const noteText = document.getElementById("noteText");
+const noteTitle = document.getElementById("noteTitle");
+const extractBtn = document.getElementById("extractBtn");
+
+let selectedImages = [];
+
+imageInput.addEventListener("change", function() {
+  selectedImages = Array.from(this.files || []);
+  preview.innerHTML = "";
+
+  selectedImages.forEach(file => {
+    const img = document.createElement("img");
+    img.src = URL.createObjectURL(file);
+    img.alt = "Uploaded page";
+    preview.appendChild(img);
+  });
+
+  if(selectedImages.length) {
+    statusBox.textContent =
+      selectedImages.length + " تصاویر منتخب ہوگئیں۔ اب تحریر نکالیں۔";
+  }
+});
+
+async function extractText() {
+  if(!selectedImages.length) {
+    alert("براہ کرم پہلے تصویر اپلوڈ کریں۔");
+    return;
+  }
+
+  if(!window.Tesseract) {
+    statusBox.textContent = "OCR سسٹم لوڈ نہیں ہوا۔ انٹرنیٹ چیک کرکے دوبارہ کوشش کریں۔";
+    return;
+  }
+
+  extractBtn.disabled = true;
+
+  try {
+    statusBox.textContent =
+      "OCR سسٹم تیار ہو رہا ہے۔ پہلی بار زبان کا ڈیٹا لوڈ ہونے میں وقت لگ سکتا ہے۔";
+
+    const worker = await Tesseract.createWorker(
+      "urd+eng",
+      1,
+      {
+        logger: function(message) {
+          if(message.status) {
+            let percent = message.progress
+              ? Math.round(message.progress * 100) + "%"
+              : "";
+            statusBox.textContent =
+              "OCR: " + message.status + " " + percent;
+          }
+        }
+      }
+    );
+
+    let allText = "";
+
+    for(let i = 0; i < selectedImages.length; i++) {
+      statusBox.textContent =
+        "تصویر " + (i + 1) + " / " + selectedImages.length +
+        " سے تحریر نکالی جا رہی ہے...";
+
+      const result = await worker.recognize(selectedImages[i]);
+      const extracted = result.data.text.trim();
+
+      if(extracted) {
+        allText +=
+          "\n\n──────── صفحہ " + (i + 1) + " ────────\n\n" +
+          extracted;
+      }
+    }
+
+    await worker.terminate();
+
+    if(allText.trim()) {
+      if(noteText.value.trim()) {
+        noteText.value += "\n\n" + allText.trim();
+      } else {
+        noteText.value = allText.trim();
+      }
+
+      statusBox.textContent =
+        "✅ تصاویر سے تحریر نکال لی گئی ہے۔ نیچے نوٹس میں دیکھیں اور ضرورت کے مطابق درست کریں۔";
+    } else {
+      statusBox.textContent =
+        "تحریر نہیں ملی۔ واضح اور سیدھی تصویر استعمال کرکے دوبارہ کوشش کریں۔";
+    }
+
+  } catch(error) {
+    console.error(error);
+    statusBox.textContent =
+      "OCR میں مسئلہ ہوا۔ انٹرنیٹ چیک کریں، تصویر واضح رکھیں اور دوبارہ کوشش کریں۔";
+  }
+
+  extractBtn.disabled = false;
+}
+
+function copyNotes() {
+  const text = noteText.value;
+
+  if(!text.trim()) {
+    alert("کاپی کرنے کے لیے پہلے نوٹس لکھیں۔");
+    return;
+  }
+
+  if(navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(text)
+      .then(() => alert("نوٹس کا متن کاپی ہوگیا۔"))
+      .catch(() => fallbackCopy(text));
+  } else {
+    fallbackCopy(text);
+  }
+}
+
+function fallbackCopy(text) {
+  noteText.focus();
+  noteText.select();
+
+  try {
+    document.execCommand("copy");
+    alert("متن کاپی ہوگیا۔");
+  } catch(e) {
+    alert("متن منتخب ہے، اسے Copy کریں۔");
+  }
+}
+
+function saveNotes() {
+  const text = noteText.value.trim();
+  const title = noteTitle.value.trim() || "بغیر عنوان نوٹس";
+
+  if(!text) {
+    alert("پہلے نوٹس لکھیں یا تصویر سے متن نکالیں۔");
+    return;
+  }
+
+  let notes = JSON.parse(localStorage.getItem("risenNotes") || "[]");
+
+  notes.unshift({
+    id: Date.now(),
+    title: title,
+    text: text,
+    date: new Date().toLocaleDateString()
+  });
+
+  localStorage.setItem("risenNotes", JSON.stringify(notes));
+
+  renderSavedNotes();
+  alert("آپ کے نوٹس محفوظ ہوگئے۔");
+}
+
+function renderSavedNotes() {
+  const notes = JSON.parse(localStorage.getItem("risenNotes") || "[]");
+  const savedNotes = document.getElementById("savedNotes");
+
+  savedNotes.innerHTML = "";
+
+  if(!notes.length) {
+    savedNotes.innerHTML = "<p>ابھی کوئی نوٹس محفوظ نہیں۔</p>";
+    return;
+  }
+
+  notes.forEach(note => {
+    const div = document.createElement("div");
+    div.className = "saved-item";
+
+    const h3 = document.createElement("h3");
+    h3.textContent = note.title;
+
+    const small = document.createElement("small");
+    small.textContent = note.date || "";
+
+    const loadBtn = document.createElement("button");
+    loadBtn.textContent = "کھولیں";
+    loadBtn.onclick = () => {
+      noteTitle.value = note.title;
+      noteText.value = note.text;
+      window.scrollTo({top: 0, behavior: "smooth"});
+    };
+
+    const deleteBtn = document.createElement("button");
+    deleteBtn.className = "danger";
+    deleteBtn.textContent = "حذف کریں";
+    deleteBtn.onclick = () => deleteNote(note.id);
+
+    div.appendChild(h3);
+    div.appendChild(small);
+    div.appendChild(document.createElement("br"));
+    div.appendChild(loadBtn);
+    div.appendChild(deleteBtn);
+
+    savedNotes.appendChild(div);
+  });
+}
+
+function deleteNote(id) {
+  if(!confirm("کیا آپ یہ محفوظ نوٹس حذف کرنا چاہتے ہیں؟")) return;
+
+  let notes = JSON.parse(localStorage.getItem("risenNotes") || "[]");
+  notes = notes.filter(note => note.id !== id);
+
+  localStorage.setItem("risenNotes", JSON.stringify(notes));
+  renderSavedNotes();
+}
+
+function clearNotes() {
+  if(!confirm("کیا آپ موجودہ لکھا ہوا تمام متن صاف کرنا چاہتے ہیں؟")) return;
+
+  noteText.value = "";
+  noteTitle.value = "";
+}
+
+function downloadTXT() {
+  const text = noteText.value.trim();
+
+  if(!text) {
+    alert("ڈاؤن لوڈ کرنے کے لیے نوٹس لکھیں۔");
+    return;
+  }
+
+  const title = noteTitle.value.trim() || "Risen-Notes";
+  const blob = new Blob(["\ufeff" + text], {
+    type: "text/plain;charset=utf-8"
+  });
+
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = title.replace(/[\\/:*?"<>|]/g, "_") + ".txt";
+  link.click();
+
+  URL.revokeObjectURL(link.href);
+}
+
+function printNotes() {
+  if(!noteText.value.trim()) {
+    alert("پہلے نوٹس تیار کریں۔");
+    return;
+  }
+
+  const title = noteTitle.value.trim() || "نوٹس";
+
+  const printWindow = window.open("", "_blank");
+
+  if(!printWindow) {
+    alert("پرنٹ ونڈو نہیں کھل سکی۔ براہ کرم Popup اجازت دیں۔");
+    return;
+  }
+
+  printWindow.document.write(`
+    <!DOCTYPE html>
+    <html lang="ur" dir="rtl">
+    <head>
+    <meta charset="UTF-8">
+    <title>${escapeHTML(title)}</title>
+    <style>
+      @font-face {
+        font-family: Jameel;
+        src: url("https://cdn.jsdelivr.net/gh/tariq-abdullah/urdu-web-font-CDN/JameelNooriNastaleeq.woff");
+      }
+      body {
+        font-family: Jameel, serif;
+        direction: rtl;
+        text-align: right;
+        font-size: 22px;
+        line-height: 2.2;
+        padding: 25px;
+      }
+      h1 {
+        text-align: center;
+        color: #176b55;
+        font-size: 28px;
+      }
+      pre {
+        font-family: Jameel, serif;
+        white-space: pre-wrap;
+        word-wrap: break-word;
+        direction: auto;
+        font-size: 22px;
+        line-height: 2.2;
+      }
+      @page {
+        size: A4;
+        margin: 18mm;
+      }
+    </style>
+    </head>
+    <body>
+      <h1>${escapeHTML(title)}</h1>
+      <pre>${escapeHTML(noteText.value)}</pre>
+      <script>
+        window.onload = function() {
+          setTimeout(function(){ window.print(); }, 800);
+        };
+      <\/script>
+    </body>
+    </html>
+  `);
+
+  printWindow.document.close();
+}
+
+function escapeHTML(text) {
+  return String(text).replace(/[&<>"']/g, function(char) {
+    return {
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    }[char];
+  });
+}
+
+renderSavedNotes();
+</script>
+
+</body>
+</html>
