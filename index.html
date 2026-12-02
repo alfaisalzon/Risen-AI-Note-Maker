@@ -30,7 +30,9 @@ body{
   font-size:20px;
 }
 
-button,input,select{font-family:"JameelNoori",serif}
+button,input,select{
+  font-family:"JameelNoori",serif;
+}
 
 header{
   background:var(--green);
@@ -89,8 +91,24 @@ button:disabled{opacity:.55}
 .danger{background:#b83d3d}
 .bold-button{background:#222;font-family:Arial,sans-serif;font-weight:bold}
 
-.language-buttons{display:flex;gap:10px}
-.language-buttons button{flex:1;padding:13px;font-size:22px}
+.row{
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+  align-items:center;
+}
+
+.language-buttons{
+  display:flex;
+  gap:10px;
+}
+
+.language-buttons button{
+  flex:1;
+  padding:13px;
+  font-size:22px;
+}
+
 .language-buttons button.active,
 .format-buttons button.active{
   background:#0b4435;
@@ -110,7 +128,12 @@ button:disabled{opacity:.55}
   font-size:17px;
 }
 
-#preview{display:flex;flex-wrap:wrap;gap:8px}
+#preview{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+}
+
 #preview img{
   width:75px;
   height:95px;
@@ -132,12 +155,15 @@ button:disabled{opacity:.55}
 
 .toolbar select{
   width:auto;
-  min-width:145px;
+  min-width:160px;
   margin:3px;
   padding:7px;
 }
 
-.paper-wrap{overflow-x:auto;padding:6px}
+.paper-wrap{
+  overflow-x:auto;
+  padding:6px;
+}
 
 .paper{
   width:210mm;
@@ -165,7 +191,10 @@ button:disabled{opacity:.55}
   z-index:0;
 }
 
-.paper-content{position:relative;z-index:1}
+.paper-content{
+  position:relative;
+  z-index:1;
+}
 
 .paper-title{
   font-family:"JameelNoori",serif;
@@ -251,8 +280,15 @@ button:disabled{opacity:.55}
   border-radius:10px;
 }
 
-.saved-item h3{margin:0 0 5px;color:var(--green)}
-.small{color:#66766f;font-size:16px}
+.saved-item h3{
+  margin:0 0 5px;
+  color:var(--green);
+}
+
+.small{
+  color:#66766f;
+  font-size:16px;
+}
 
 .page-card{
   margin:18px 0;
@@ -268,7 +304,10 @@ button:disabled{opacity:.55}
   margin-bottom:10px;
 }
 
-.page-controls h3{margin:0;color:var(--green)}
+.page-controls h3{
+  margin:0;
+  color:var(--green);
+}
 
 footer{
   text-align:center;
@@ -308,9 +347,14 @@ footer{
     background:white!important;
   }
 
-  .page-card.print-selected{display:block!important}
+  .page-card.print-selected{
+    display:block!important;
+  }
 
-  .paper-wrap{overflow:visible!important;padding:0!important}
+  .paper-wrap{
+    overflow:visible!important;
+    padding:0!important;
+  }
 
   .paper{
     display:block!important;
@@ -333,7 +377,9 @@ footer{
     background-image:url("logo.png")!important;
   }
 
-  .editor{min-height:245mm!important}
+  .editor{
+    min-height:245mm!important;
+  }
 }
 </style>
 </head>
@@ -348,13 +394,10 @@ footer{
 <div class="container">
 
 <div class="card">
-  <h2>1۔ OCR کی زبان منتخب کریں</h2>
+  <h2>1۔ زبان منتخب کریں</h2>
   <div class="language-buttons">
     <button id="urduBtn" onclick="setLanguage('urdu')">اردو</button>
     <button id="englishBtn" onclick="setLanguage('english')">English</button>
-  </div>
-  <div class="small">
-    اردو تصویر کے لیے اردو اور English تصویر کے لیے English منتخب کریں۔
   </div>
 </div>
 
@@ -376,7 +419,7 @@ footer{
   <button class="danger" onclick="clearAll()">تمام صفحات صاف کریں</button>
 
   <div class="status" id="status">
-    پہلے زبان منتخب کریں، پھر تصویر اپلوڈ کریں۔
+    زبان، فارمیٹ اور تصاویر منتخب کریں۔
   </div>
 </div>
 
@@ -395,6 +438,7 @@ footer{
 </div>
 
 <div id="pagesContainer"></div>
+
 </div>
 
 <footer>The Risen High School | Risen AI Note Maker</footer>
@@ -427,12 +471,6 @@ function setLanguage(lang){
   document.documentElement.lang=lang==="urdu"?"ur":"en";
   document.documentElement.dir=lang==="urdu"?"rtl":"ltr";
 
-  setStatus(
-    lang==="urdu"
-    ? "اردو OCR منتخب ہے۔ اب اردو تصویر اپلوڈ کریں۔"
-    : "English OCR selected. Upload an English image."
-  );
-
   renderPages();
 }
 
@@ -460,8 +498,7 @@ imageInput.addEventListener("change",function(){
 
   selectedImages.forEach(file=>{
     const img=document.createElement("img");
-    const url=URL.createObjectURL(file);
-    img.src=url;
+    img.src=URL.createObjectURL(file);
     img.alt="Preview";
     preview.appendChild(img);
   });
@@ -470,28 +507,28 @@ imageInput.addEventListener("change",function(){
   this.value="";
 });
 
-/* تصویر کو بڑا اور واضح بنانا */
-async function prepareImage(file){
+/* تصویر کو بڑا اور واضح کرنے کے لیے */
+function makeImageVariant(file,mode){
   return new Promise((resolve,reject)=>{
     const img=new Image();
     const url=URL.createObjectURL(file);
 
     img.onload=()=>{
       try{
-        const maxDimension=3000;
+        const maxDimension=3200;
         const scale=Math.min(
-          2.5,
+          3,
           maxDimension/Math.max(img.width,img.height)
         );
 
-        const width=Math.round(img.width*scale);
-        const height=Math.round(img.height*scale);
+        const width=Math.max(1,Math.round(img.width*scale));
+        const height=Math.max(1,Math.round(img.height*scale));
 
         const canvas=document.createElement("canvas");
         canvas.width=width;
         canvas.height=height;
 
-        const ctx=canvas.getContext("2d");
+        const ctx=canvas.getContext("2d",{willReadFrequently:true});
 
         ctx.fillStyle="#ffffff";
         ctx.fillRect(0,0,width,height);
@@ -499,10 +536,28 @@ async function prepareImage(file){
         ctx.imageSmoothingEnabled=true;
         ctx.imageSmoothingQuality="high";
 
-        /* ہلکی grayscale اور contrast enhancement */
-        ctx.filter="grayscale(100%) contrast(125%)";
+        ctx.filter=mode==="binary"
+          ?"grayscale(100%) contrast(180%) brightness(108%)"
+          :"grayscale(100%) contrast(140%) brightness(105%)";
+
         ctx.drawImage(img,0,0,width,height);
         ctx.filter="none";
+
+        if(mode==="binary"){
+          const imageData=ctx.getImageData(0,0,width,height);
+          const data=imageData.data;
+
+          for(let i=0;i<data.length;i+=4){
+            const value=(data[i]+data[i+1]+data[i+2])/3;
+            const adjusted=value>175?255:0;
+
+            data[i]=adjusted;
+            data[i+1]=adjusted;
+            data[i+2]=adjusted;
+          }
+
+          ctx.putImageData(imageData,0,0);
+        }
 
         URL.revokeObjectURL(url);
         resolve(canvas);
@@ -596,7 +651,45 @@ function serializeNode(node){
   return box.innerHTML;
 }
 
-/* OCR کا نیا طریقہ: منتخب زبان ہی استعمال ہوگی */
+/* OCR ایک تصویر کو دو طریقوں سے پڑھے گا */
+async function readImageWithOCR(worker,file,index){
+  const attempts=[
+    {name:"Enhanced",mode:"enhanced",psm:"6"},
+    {name:"High Contrast",mode:"binary",psm:"11"}
+  ];
+
+  let bestResult=null;
+  let bestConfidence=-1;
+
+  for(let i=0;i<attempts.length;i++){
+    const attempt=attempts[i];
+
+    setStatus(
+      "تصویر "+index+" / "+selectedImages.length+
+      " پڑھی جا رہی ہے۔ کوشش "+(i+1)+" / 2"
+    );
+
+    const canvas=await makeImageVariant(file,attempt.mode);
+
+    await worker.setParameters({
+      preserve_interword_spaces:"1",
+      tessedit_pageseg_mode:attempt.psm
+    });
+
+    const result=await worker.recognize(canvas);
+
+    const text=(result.data.text||"").trim();
+    const confidence=Number(result.data.confidence)||0;
+
+    if(text && confidence>bestConfidence){
+      bestConfidence=confidence;
+      bestResult=result;
+    }
+  }
+
+  return bestResult;
+}
+
 async function extractText(){
   if(!selectedImages.length){
     alert("پہلے تصاویر اپلوڈ کریں۔");
@@ -620,7 +713,7 @@ async function extractText(){
   try{
     setStatus(
       currentLanguage==="urdu"
-      ? "اردو OCR ڈیٹا لوڈ ہو رہا ہے۔ پہلی مرتبہ کچھ وقت لگ سکتا ہے..."
+      ? "اردو OCR ڈیٹا لوڈ ہو رہا ہے۔ انٹرنیٹ کنکشن ضروری ہے..."
       : "English OCR data is loading..."
     );
 
@@ -635,9 +728,7 @@ async function extractText(){
               ?Math.round(m.progress*100)+"%"
               :"";
 
-            setStatus(
-              "OCR ڈیٹا: "+m.status+" "+progress
-            );
+            setStatus("OCR: "+m.status+" "+progress);
           }
         }
       }
@@ -648,21 +739,13 @@ async function extractText(){
     });
 
     for(let i=0;i<selectedImages.length;i++){
-      setStatus(
-        "تصویر "+(i+1)+" / "+selectedImages.length+
-        " تیار اور پڑھی جا رہی ہے..."
+      const result=await readImageWithOCR(
+        worker,
+        selectedImages[i],
+        i+1
       );
 
-      const processedImage=await prepareImage(selectedImages[i]);
-
-      setStatus(
-        currentLanguage==="urdu"
-        ? "اردو تحریر پہچانی جا رہی ہے: تصویر "+(i+1)
-        : "English text recognition: image "+(i+1)
-      );
-
-      const result=await worker.recognize(processedImage);
-      const raw=(result.data.text||"").trim();
+      const raw=result?(result.data.text||"").trim():"";
 
       const content=formatText(
         raw,
@@ -682,13 +765,13 @@ async function extractText(){
 
       if(!raw){
         setStatus(
-          "تصویر "+(i+1)+" سے متن نہیں ملا۔ تصویر زیادہ واضح کرکے دوبارہ کوشش کریں۔"
+          "تصویر "+(i+1)+" سے متن نہیں ملا۔ تصویر واضح کرکے دوبارہ کوشش کریں۔"
         );
       }
     }
 
     setStatus(
-      "OCR مکمل ہوگیا۔ اب ہر صفحہ کھول کر متن کی غلطیاں درست کرسکتے ہیں۔"
+      "OCR مکمل ہوگیا۔ اب متن کو چیک اور Edit کریں۔"
     );
 
   }catch(error){
@@ -799,6 +882,8 @@ function renderPages(){
     const bold=document.createElement("button");
     bold.className="bold-button";
     bold.textContent="B";
+    bold.title="منتخب تحریر Bold کریں";
+
     bold.onclick=()=>{
       editor.focus();
       document.execCommand("bold");
@@ -807,17 +892,45 @@ function renderPages(){
     };
 
     const font=document.createElement("select");
+    font.title="فونٹ منتخب کریں";
 
-    ["Arial","Times New Roman","Georgia","Roboto","Verdana"].forEach(f=>{
+    const fontOptions=[
+      {label:"Jameel Noori Nastaleeq",value:"JameelNoori"},
+      {label:"Arial",value:"Arial"},
+      {label:"Times New Roman",value:"Times New Roman"},
+      {label:"Georgia",value:"Georgia"},
+      {label:"Roboto",value:"Roboto"},
+      {label:"Verdana",value:"Verdana"}
+    ];
+
+    fontOptions.forEach(f=>{
       const option=document.createElement("option");
-      option.value=f;
-      option.textContent=f;
+      option.value=f.value;
+      option.textContent=f.label;
       font.appendChild(option);
     });
 
+    font.value=page.language==="urdu"?"JameelNoori":"Arial";
+
     font.onchange=()=>{
       editor.focus();
-      document.execCommand("fontName",false,font.value);
+
+      const selectedFont=font.value==="JameelNoori"
+        ?"JameelNoori"
+        :font.value;
+
+      document.execCommand("fontName",false,selectedFont);
+
+      /* Jameel font کے لیے selected text پر واضح style */
+      if(font.value==="JameelNoori"){
+        const fonts=editor.querySelectorAll("font[face]");
+        fonts.forEach(el=>{
+          if(el.getAttribute("face")==="JameelNoori"){
+            el.style.fontFamily='"JameelNoori",serif';
+          }
+        });
+      }
+
       page.html=editor.innerHTML;
       page.text=editor.innerText;
     };
